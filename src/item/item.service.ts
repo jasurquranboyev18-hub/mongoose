@@ -1,0 +1,37 @@
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { CreateItemDto } from './dto/create-item.dto';
+import { UpdateItemDto } from './dto/update-item.dto';
+import { InjectModel } from '@nestjs/mongoose';
+import { Item } from './entities/item.entity';
+import { Model } from 'mongoose';
+
+@Injectable()
+export class ItemService {
+  constructor(@InjectModel(Item.name) private itemModel: Model<Item>) {}
+  async create(createItemDto: CreateItemDto) {
+    const Item = new this.itemModel(createItemDto);
+    return Item.save();
+  }
+
+  async findAll() {
+    return await this.itemModel.find().exec();
+  }
+
+  async findOne(id: number) {
+const foundedItem = await this.itemModel.findById(id).exec();
+    if (!foundedItem) throw new NotFoundException("Item not found");
+    return foundedItem;
+  }
+
+  async update(id: number, updateItemDto: UpdateItemDto) {
+const foundedItem = await this.itemModel.findById(id).exec();
+    if (!foundedItem) throw new NotFoundException("Item not found");
+    return this.itemModel.findByIdAndUpdate(id, updateItemDto, { new: true }).exec();
+  }
+
+  async remove(id: number) {    
+const foundedItem = await this.itemModel.findById(id).exec();
+    if (!foundedItem) throw new NotFoundException("Item not found");
+    return this.itemModel.findByIdAndDelete(id).exec();
+  }
+}
